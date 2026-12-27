@@ -13,10 +13,11 @@ def get_videos(command, channels, histories, days):
         prev_videos = get_or_create_channel_history(histories, channel['url'])
         for video in videos:
             updated = datetime.strptime(video['updated'], file_util.TIME_FORMAT)
-            if lookback < updated:
-                if not video_in_history(prev_videos, video):
-                    get_video(command, video)
-                    processed += 1
+            if updated <= lookback or video_in_history(prev_videos, video):
+                continue
+            if get_video(command, video):
+                prev_videos.append(video)
+                processed += 1
 
     print ('Processed ' + str(processed) + ' videos')
     return
@@ -35,7 +36,6 @@ def video_in_history(prev_videos, new_video):
         if video['link'] == new_video['link']:
             return True
 
-    prev_videos.append(new_video)
     return False
 
 def get_video(command, video):
